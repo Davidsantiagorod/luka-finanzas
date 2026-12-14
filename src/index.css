@@ -1,0 +1,196 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f4f8f5;
+  --text: #0d1f16;
+  --muted: #6b7c73;
+  --border: rgba(10, 54, 34, 0.08);
+  --lulo-primary: #0a3622;
+  --lulo-accent: #00c46a;
+  --lulo-soft: #e6faef;
+  --income-bg: #e6faef;
+  --income-text: #059669;
+  --expense-bg: #f6f7f5;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overscroll-behavior-y: contain;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.luka-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--lulo-primary);
+}
+
+/* App Shell */
+.app-shell {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 12px);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+}
+
+@media (min-width: 520px) {
+  body {
+    background: #eef4f0;
+  }
+  .app-shell {
+    min-height: 100dvh;
+    box-shadow: 0 0 0 1px rgba(10, 54, 34, 0.06), 0 24px 60px rgba(10, 54, 34, 0.08);
+  }
+}
+
+/* Bottom floating nav (LUKA / Lulo style) */
+.bottom-dock-wrap {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(calc(100% - 32px), 398px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.bottom-pill {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(10, 54, 34, 0.08);
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: 0 10px 30px rgba(10, 54, 34, 0.09);
+  pointer-events: auto;
+}
+
+.bottom-tab {
+  height: 44px;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b6d63;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.bottom-tab:active {
+  transform: scale(0.94);
+}
+
+.bottom-tab.active {
+  background: var(--lulo-soft);
+  color: var(--lulo-primary);
+}
+
+.fab-add {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: none;
+  background: var(--lulo-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(10, 54, 34, 0.25);
+  pointer-events: auto;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.fab-add:active {
+  transform: scale(0.92);
+}
+
+/* Sheet / Modal animations */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 31, 22, 0.32);
+  backdrop-filter: blur(3px);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 -10px 40px rgba(10, 31, 22, 0.14);
+  animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d5e0d9;
+  margin: 0 auto 14px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+input, select, button {
+  font-family: inherit;
+}
+
+/* Hide number spinners */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
