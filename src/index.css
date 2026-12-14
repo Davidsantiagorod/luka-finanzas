@@ -184,6 +184,60 @@ body {
   to { transform: translateY(0); opacity: 1; }
 }
 
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes softPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.85;
+  }
+}
+
+.view-enter {
+  animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.tap-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+
+.tap-card:active {
+  transform: scale(0.975);
+  opacity: 0.92;
+}
+
+.live-dot {
+  animation: softPulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .sheet-backdrop,
+  .sheet-panel,
+  .live-dot {
+    animation: none !important;
+  }
+  .tap-card,
+  .bottom-tab,
+  .fab-add {
+    transition: none !important;
+  }
+}
+
 input, select, button {
   font-family: inherit;
 }

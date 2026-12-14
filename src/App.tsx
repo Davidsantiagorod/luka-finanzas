@@ -207,57 +207,59 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {activeTab === 'home' && (
-        <HomeView
-          profile={safeProfile}
-          categories={categories}
-          transactions={transactions}
-          selectedMonth={selectedMonth}
-          onSelectMonth={setSelectedMonth}
-          onOpenSettings={() => setSettingsOpen(true)}
-          onSelectCategoryFilter={(catId) => {
-            setCategoryFilter(catId)
-            setActiveTab('movements')
-          }}
-          onOpenCoach={() => setActiveTab('coach')}
-        />
-      )}
+      <main key={activeTab} className="view-enter">
+        {activeTab === 'home' && (
+          <HomeView
+            profile={safeProfile}
+            categories={categories}
+            transactions={transactions}
+            selectedMonth={selectedMonth}
+            onSelectMonth={setSelectedMonth}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onSelectCategoryFilter={(catId) => {
+              setCategoryFilter(catId)
+              setActiveTab('movements')
+            }}
+            onOpenCoach={() => setActiveTab('coach')}
+          />
+        )}
 
-      {activeTab === 'movements' && (
-        <MovementsView
-          categories={categories}
-          transactions={transactions}
-          currency={safeProfile.currency}
-          selectedMonth={selectedMonth}
-          categoryFilter={categoryFilter}
-          onClearCategoryFilter={() => setCategoryFilter(null)}
-          onDeleteTransaction={handleDeleteTransaction}
-        />
-      )}
+        {activeTab === 'movements' && (
+          <MovementsView
+            categories={categories}
+            transactions={transactions}
+            currency={safeProfile.currency}
+            selectedMonth={selectedMonth}
+            categoryFilter={categoryFilter}
+            onClearCategoryFilter={() => setCategoryFilter(null)}
+            onDeleteTransaction={handleDeleteTransaction}
+          />
+        )}
 
-      {activeTab === 'coach' && (
-        <CoachView
-          profile={safeProfile}
-          categories={categories}
-          transactions={transactions}
-          selectedMonth={selectedMonth}
-          onChangePayCycle={(cycle) => handleUpdateProfile({ pay_cycle: cycle })}
-          onOpenSettings={() => setSettingsOpen(true)}
-        />
-      )}
+        {activeTab === 'coach' && (
+          <CoachView
+            profile={safeProfile}
+            categories={categories}
+            transactions={transactions}
+            selectedMonth={selectedMonth}
+            onChangePayCycle={(cycle) => handleUpdateProfile({ pay_cycle: cycle })}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
 
-      {activeTab === 'analytics' && (
-        <AnalyticsView
-          profile={safeProfile}
-          categories={categories}
-          transactions={transactions}
-          goals={goals}
-          selectedMonth={selectedMonth}
-          onCreateGoal={handleCreateGoal}
-          onContributeGoal={handleContributeGoal}
-          onDeleteGoal={handleDeleteGoal}
-        />
-      )}
+        {activeTab === 'analytics' && (
+          <AnalyticsView
+            profile={safeProfile}
+            categories={categories}
+            transactions={transactions}
+            goals={goals}
+            selectedMonth={selectedMonth}
+            onCreateGoal={handleCreateGoal}
+            onContributeGoal={handleContributeGoal}
+            onDeleteGoal={handleDeleteGoal}
+          />
+        )}
+      </main>
 
       <BottomNav
         activeTab={activeTab}

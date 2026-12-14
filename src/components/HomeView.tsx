@@ -306,6 +306,7 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenCoach}
+          className="tap-card"
           style={{
             marginTop: 10,
             width: '100%',
@@ -323,6 +324,7 @@ export function HomeView({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
             <span
+              className="live-dot"
               style={{
                 width: 9,
                 height: 9,
@@ -387,6 +389,7 @@ export function HomeView({
                   key={row.id}
                   type="button"
                   onClick={() => onSelectCategoryFilter(row.id)}
+                  className="tap-card"
                   style={{
                     position: 'relative',
                     width: '100%',
