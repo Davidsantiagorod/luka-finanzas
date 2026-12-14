@@ -7,6 +7,7 @@ import { CoachView } from './components/CoachView'
 import { HomeView } from './components/HomeView'
 import { MovementsView } from './components/MovementsView'
 import { SettingsModal } from './components/SettingsModal'
+import { SplashLoader } from './components/SplashLoader'
 import { WHATS_NEW_KEY, WhatsNewBanner } from './components/WhatsNewBanner'
 import {
   contributeSavingsGoal,
@@ -40,9 +41,20 @@ export function App() {
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [showSplash, setShowSplash] = useState(true)
+  const [splashFading, setSplashFading] = useState(false)
   const [showWhatsNew, setShowWhatsNew] = useState<boolean>(
     () => !localStorage.getItem(WHATS_NEW_KEY),
   )
+
+  useEffect(() => {
+    const fadeTimer = setTimeout(() => setSplashFading(true), 1400)
+    const hideTimer = setTimeout(() => setShowSplash(false), 1680)
+    return () => {
+      clearTimeout(fadeTimer)
+      clearTimeout(hideTimer)
+    }
+  }, [])
 
   const dismissWhatsNew = () => {
     localStorage.setItem(WHATS_NEW_KEY, '1')
@@ -176,12 +188,8 @@ export function App() {
     setGoals((prev) => prev.filter((g) => g.id !== goalId))
   }
 
-  if (!authReady) {
-    return (
-      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <span className="luka-wordmark" style={{ fontSize: 32 }}>LUKA</span>
-      </div>
-    )
+  if (showSplash || !authReady) {
+    return <SplashLoader fadingOut={splashFading && authReady} />
   }
 
   if (!userId) {
@@ -189,12 +197,7 @@ export function App() {
   }
 
   if (loadingData && !profile) {
-    return (
-      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <span className="luka-wordmark" style={{ fontSize: 32 }}>LUKA</span>
-        <span style={{ fontSize: 13, color: '#6B7C73', marginTop: 8 }}>Cargando tus finanzas...</span>
-      </div>
-    )
+    return <SplashLoader />
   }
 
   const safeProfile: Profile = profile ?? {

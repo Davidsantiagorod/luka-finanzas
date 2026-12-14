@@ -224,11 +224,100 @@ body {
   animation: softPulse 2.4s ease-in-out infinite;
 }
 
+/* Splash Loader: puntico verde saltando L-U-K-A y rebotando al final */
+@keyframes dotHop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14px, -42px, 0) scale(0.7);
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(12px, -36px, 0) scale(1);
+  }
+  16% {
+    transform: translate3d(29px, -58px, 0) scale(1.05, 0.95);
+  }
+  26% {
+    transform: translate3d(47px, -36px, 0) scale(1.12, 0.88);
+  }
+  36% {
+    transform: translate3d(64px, -58px, 0) scale(1.05, 0.95);
+  }
+  46% {
+    transform: translate3d(82px, -36px, 0) scale(1.12, 0.88);
+  }
+  56% {
+    transform: translate3d(100px, -58px, 0) scale(1.05, 0.95);
+  }
+  66% {
+    transform: translate3d(117px, -36px, 0) scale(1.12, 0.88);
+  }
+  76% {
+    transform: translate3d(138px, -48px, 0) scale(1);
+  }
+  85% {
+    transform: translate3d(145px, 2px, 0) scale(1.22, 0.76);
+  }
+  92% {
+    transform: translate3d(145px, -12px, 0) scale(0.92, 1.1);
+  }
+  97% {
+    transform: translate3d(145px, 1px, 0) scale(1.06, 0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(145px, -1px, 0) scale(1);
+  }
+}
+
+@keyframes letterBounce {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  40% {
+    transform: translate3d(0, 3px, 0) scaleY(0.91);
+  }
+  75% {
+    transform: translate3d(0, -1px, 0) scaleY(1.02);
+  }
+}
+
+.luka-jump-dot {
+  position: absolute;
+  left: 0;
+  bottom: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #00c46a;
+  box-shadow: 0 3px 10px rgba(0, 196, 106, 0.35);
+  animation: dotHop 1.35s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.luka-splash-letter-0 {
+  animation: letterBounce 0.22s ease-out 0.09s 1;
+}
+.luka-splash-letter-1 {
+  animation: letterBounce 0.22s ease-out 0.33s 1;
+}
+.luka-splash-letter-2 {
+  animation: letterBounce 0.22s ease-out 0.60s 1;
+}
+.luka-splash-letter-3 {
+  animation: letterBounce 0.22s ease-out 0.87s 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .view-enter,
   .sheet-backdrop,
   .sheet-panel,
-  .live-dot {
+  .live-dot,
+  .luka-jump-dot,
+  .luka-splash-letter-0,
+  .luka-splash-letter-1,
+  .luka-splash-letter-2,
+  .luka-splash-letter-3 {
     animation: none !important;
   }
   .tap-card,
