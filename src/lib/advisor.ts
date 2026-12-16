@@ -20,6 +20,8 @@ export interface AdvisorReport {
   remainingDays: number
   periodIncome: number
   periodExpense: number
+  essentialExpense: number
+  wantsExpense: number
   savingsTargetAmount: number
   effectiveBudget: number
   budgetSource: 'custom' | 'income' | 'none'
@@ -163,11 +165,16 @@ export function evaluateAdvisor(params: {
       .reduce((acc, t) => acc + t.amount, 0)
   }
 
-  const baseExpense = periodTx
-    .filter((t) => t.type === 'expense')
+  const baseEssential = periodTx
+    .filter((t) => t.type === 'expense' && t.is_essential)
+    .reduce((acc, t) => acc + t.amount, 0)
+  const baseWants = periodTx
+    .filter((t) => t.type === 'expense' && !t.is_essential)
     .reduce((acc, t) => acc + t.amount, 0)
 
-  const periodExpense = baseExpense + Math.max(0, extraExpenseAmount)
+  const essentialExpense = baseEssential
+  const wantsExpense = baseWants + Math.max(0, extraExpenseAmount)
+  const periodExpense = essentialExpense + wantsExpense
 
   const goalPct = Math.min(90, Math.max(0, profile.savings_goal_pct))
   const savingsTargetAmount =
@@ -190,8 +197,11 @@ export function evaluateAdvisor(params: {
   const spentPct = effectiveBudget > 0 ? Math.round((periodExpense / effectiveBudget) * 100) : 0
   const remainingBudget = effectiveBudget - periodExpense
   const dailyAllowance = effectiveBudget > 0 ? Math.max(0, remainingBudget / bounds.remainingDays) : 0
-  const currentDailyPace = periodExpense / Math.max(1, bounds.elapsedDays)
-  const projectedEndSpend = currentDailyPace * bounds.totalDays
+
+  // Ritmo diario variable: los gastos esenciales/deuda suelen ser puntuales (no se repiten diario),
+  // mientras que el ocio/deseos sí refleja el ritmo diario real de consumo.
+  const currentDailyPace = wantsExpense / Math.max(1, bounds.elapsedDays)
+  const projectedEndSpend = essentialExpense + currentDailyPace * bounds.totalDays
 
   // Lógica del semáforo
   let light: TrafficLight = 'green'
@@ -213,20 +223,23 @@ export function evaluateAdvisor(params: {
     subheadline = `Te pasaste por ${formatMoney(excess, currency)} en ${bounds.periodLabel.toLowerCase()}.`
   } else if (
     (spentPct >= 88 && bounds.remainingDays > 2) ||
-    (projectedEndSpend > effectiveBudget * 1.15 && spentPct >= 50)
+    (projectedEndSpend > effectiveBudget * 1.1 && spentPct >= 45)
   ) {
     light = 'red'
     const shortfall = Math.max(0, projectedEndSpend - effectiveBudget)
-    headline = 'Ojo: vas a quedar alcanzado'
-    subheadline = `Si sigues gastando ${formatMoney(currentDailyPace, currency)}/día, cerrarías con ${formatMoney(shortfall, currency)} por encima de tu límite.`
-  } else if (spentPct > timePct + 15 || spentPct >= 75) {
+    headline = 'Ojo: tus gastos de ocio te pueden alcanzar'
+    subheadline = `Ya pagaste ${formatMoney(essentialExpense, currency)} en necesidades y tu ritmo de ocio es ${formatMoney(currentDailyPace, currency)}/día (proyección +${formatMoney(shortfall, currency)} sobre tu límite).`
+  } else if (
+    (periodIncome > 0 && wantsExpense > periodIncome * 0.3) ||
+    (spentPct >= 75 && spentPct > timePct + 12)
+  ) {
     light = 'yellow'
-    headline = 'Precaución: ritmo acelerado'
-    subheadline = `Llevas el ${spentPct}% del presupuesto en el ${timePct}% del tiempo. Baja a ${formatMoney(dailyAllowance, currency)}/día.`
+    headline = 'Precaución con tus gastos de ocio'
+    subheadline = `Llevas ${formatMoney(wantsExpense, currency)} en ocio/deseos. Mantén tu gasto total bajo ${formatMoney(dailyAllowance, currency)}/día.`
   } else {
     light = 'green'
-    headline = 'Excelente ritmo financiero'
-    subheadline = `Puedes gastar hasta ${formatMoney(dailyAllowance, currency)}/día los próximos ${bounds.remainingDays} días y cumplir tu ${goalPct}% de ahorro.`
+    headline = 'Vas bien: ahorro del ' + goalPct + '% protegido'
+    subheadline = `Descontando necesidades ya pagadas (${formatMoney(essentialExpense, currency)}) y tu ahorro, puedes gastar hasta ${formatMoney(dailyAllowance, currency)}/día.`
   }
 
   // Recomendaciones personalizadas
@@ -325,6 +338,8 @@ export function evaluateAdvisor(params: {
     remainingDays: bounds.remainingDays,
     periodIncome,
     periodExpense,
+    essentialExpense,
+    wantsExpense,
     savingsTargetAmount,
     effectiveBudget,
     budgetSource,

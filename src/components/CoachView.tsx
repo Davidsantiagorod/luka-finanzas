@@ -354,14 +354,14 @@ export function CoachView({
             padding: 14,
           }}
         >
-          <div style={{ fontSize: 11, color: '#8A8A8E', marginBottom: 4 }}>Tu ritmo actual / día</div>
+          <div style={{ fontSize: 11, color: '#8A8A8E', marginBottom: 4 }}>Ritmo de Ocio / día</div>
           <div
             className="tabular"
             style={{
               fontSize: 20,
               fontWeight: 700,
               color:
-                report.effectiveBudget > 0 && report.currentDailyPace > report.dailyAllowance
+                report.effectiveBudget > 0 && report.projectedEndSpend > report.effectiveBudget
                   ? '#DC2626'
                   : '#111111',
             }}
@@ -370,6 +370,41 @@ export function CoachView({
           </div>
           <div className="tabular" style={{ fontSize: 11, color: '#8A8A8E', marginTop: 2 }}>
             Cierre est.: {formatMoney(report.projectedEndSpend, currency)}
+          </div>
+        </div>
+      </section>
+
+      {/* Desglose Necesidades vs Ocio */}
+      <section
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 10,
+          marginBottom: 18,
+        }}
+      >
+        <div
+          style={{
+            background: '#F4F8F5',
+            borderRadius: 14,
+            padding: '10px 12px',
+          }}
+        >
+          <div style={{ fontSize: 11, color: '#5B6D63' }}>✅ Necesidades (fijos)</div>
+          <div className="tabular" style={{ fontSize: 15, fontWeight: 700, color: '#0A3622', marginTop: 2 }}>
+            {formatMoney(report.essentialExpense, currency)}
+          </div>
+        </div>
+        <div
+          style={{
+            background: '#FEF9EA',
+            borderRadius: 14,
+            padding: '10px 12px',
+          }}
+        >
+          <div style={{ fontSize: 11, color: '#8A6A1C' }}>✨ Ocio / Deseos</div>
+          <div className="tabular" style={{ fontSize: 15, fontWeight: 700, color: '#92400E', marginTop: 2 }}>
+            {formatMoney(report.wantsExpense, currency)}
           </div>
         </div>
       </section>
