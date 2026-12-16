@@ -76,11 +76,22 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action as string;
 
-    // 1. Modo cron diario (autenticado con serviceRoleKey en header Authorization o x-cron-key)
+    // 1. Modo cron diario (autenticado con service_role JWT o sb_secret_)
     if (action === "daily_digest") {
       const authHeader = req.headers.get("Authorization") ?? "";
-      const cronKey = req.headers.get("x-cron-key") ?? "";
-      if (authHeader !== `Bearer ${serviceRoleKey}` && cronKey !== serviceRoleKey) {
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const cronKey = (req.headers.get("x-cron-key") ?? "").trim();
+      const candidate = token || cronKey;
+
+      let authorized = candidate === serviceRoleKey;
+      if (!authorized && candidate) {
+        const check = await fetch(`${supabaseUrl}/auth/v1/admin/users?per_page=1`, {
+          headers: { Authorization: `Bearer ${candidate}`, apikey: candidate },
+        });
+        authorized = check.ok;
+      }
+
+      if (!authorized) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
