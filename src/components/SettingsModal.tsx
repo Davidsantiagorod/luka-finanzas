@@ -1,6 +1,14 @@
-import { useState } from 'react'
-import { Download, LogOut, Smartphone, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Bell, Download, LogOut, Smartphone, X } from 'lucide-react'
 import type { Category, CurrencyCode, Profile, Transaction, TransactionType } from '../types'
+import {
+  enablePushNotifications,
+  getPushPreferences,
+  isPushSupported,
+  sendTestPush,
+  updatePushPreference,
+  type PushPrefs,
+} from '../lib/pushNotifications'
 
 interface SettingsModalProps {
   profile: Profile
@@ -46,6 +54,55 @@ export function SettingsModal({
   const [catEmoji, setCatEmoji] = useState('🛍️')
   const [catType, setCatType] = useState<TransactionType>('expense')
   const [catColor, setCatColor] = useState(PASTEL_PALETTE[0])
+
+  // Notificaciones Push iPhone
+  const [pushPrefs, setPushPrefs] = useState<PushPrefs>({
+    subscribed: false,
+    notify_traffic_light: true,
+    notify_daily_summary: true,
+    notify_cycle_close: true,
+  })
+  const [pushStatus, setPushStatus] = useState<string | null>(null)
+  const [pushLoading, setPushLoading] = useState(false)
+
+  useEffect(() => {
+    if (!isLocalMode) {
+      getPushPreferences(profile.id).then(setPushPrefs).catch(() => {})
+    }
+  }, [profile.id, isLocalMode])
+
+  const handleEnablePush = async () => {
+    setPushLoading(true)
+    setPushStatus(null)
+    try {
+      const next = await enablePushNotifications(profile.id)
+      setPushPrefs(next)
+      setPushStatus('✓ Alertas activadas en este dispositivo')
+    } catch (err) {
+      setPushStatus(err instanceof Error ? err.message : 'No se pudieron activar las alertas')
+    } finally {
+      setPushLoading(false)
+    }
+  }
+
+  const handleTogglePref = async (key: 'notify_traffic_light' | 'notify_daily_summary' | 'notify_cycle_close') => {
+    const nextVal = !pushPrefs[key]
+    setPushPrefs((prev) => ({ ...prev, [key]: nextVal }))
+    await updatePushPreference(profile.id, { [key]: nextVal }).catch(() => {})
+  }
+
+  const handleTestPush = async () => {
+    setPushLoading(true)
+    setPushStatus(null)
+    try {
+      await sendTestPush()
+      setPushStatus('✓ Notificación de prueba enviada')
+    } catch {
+      setPushStatus('Aún falta activar la Edge Function de notificaciones en Supabase')
+    } finally {
+      setPushLoading(false)
+    }
+  }
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -305,6 +362,95 @@ export function SettingsModal({
                 </div>
               ))}
           </div>
+        </div>
+
+        {/* Notificaciones Push iPhone */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#8A8A8E', marginBottom: 8 }}>
+            ALERTAS EN IPHONE (NO INVASIVAS)
+          </div>
+
+          {!isPushSupported() ? (
+            <div style={{ background: '#F4F8F5', borderRadius: 14, padding: 12, fontSize: 12, color: '#4A5D52' }}>
+              Para activar alertas en iPhone, abre <strong>LUKA</strong> desde el ícono instalado en tu pantalla de inicio (iOS 16.4+).
+            </div>
+          ) : !pushPrefs.subscribed ? (
+            <button
+              type="button"
+              onClick={handleEnablePush}
+              disabled={pushLoading}
+              style={{
+                width: '100%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                border: 'none',
+                borderRadius: 14,
+                background: '#E6FAEF',
+                color: '#0A3622',
+                padding: '12px',
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Bell size={16} /> {pushLoading ? 'Activando...' : 'Activar notificaciones en este iPhone'}
+            </button>
+          ) : (
+            <div style={{ background: '#F4F8F5', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {(
+                [
+                  ['notify_traffic_light', '🚦 Solo si pasas a Amarillo o Rojo'],
+                  ['notify_daily_summary', '☀️ Resumen suave en la mañana'],
+                  ['notify_cycle_close', '🛡️ Recordatorio de cierre de quincena'],
+                ] as const
+              ).map(([key, label]) => (
+                <label
+                  key={key}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: 13,
+                    color: '#0D1F16',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>{label}</span>
+                  <input
+                    type="checkbox"
+                    checked={pushPrefs[key]}
+                    onChange={() => handleTogglePref(key)}
+                    style={{ width: 18, height: 18, accentColor: '#0A3622' }}
+                  />
+                </label>
+              ))}
+
+              <button
+                type="button"
+                onClick={handleTestPush}
+                disabled={pushLoading}
+                style={{
+                  marginTop: 4,
+                  border: '1px solid rgba(10,54,34,0.14)',
+                  borderRadius: 10,
+                  background: '#FFFFFF',
+                  color: '#0A3622',
+                  padding: '8px',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {pushLoading ? 'Enviando...' : 'Enviar notificación de prueba'}
+              </button>
+            </div>
+          )}
+
+          {pushStatus && (
+            <div style={{ fontSize: 12, color: '#059669', marginTop: 6, paddingLeft: 2 }}>{pushStatus}</div>
+          )}
         </div>
 
         {/* Guía rápida iPhone */}

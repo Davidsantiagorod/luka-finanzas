@@ -21,6 +21,8 @@ import {
   updateProfile,
 } from './lib/dataService'
 import { getCurrentYearMonth } from './lib/format'
+import { evaluateAdvisor } from './lib/advisor'
+import { notifyTrafficLightAlert } from './lib/pushNotifications'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { Category, Profile, SavingsGoal, TabId, Transaction, TransactionType } from './types'
 
@@ -132,8 +134,24 @@ export function App() {
   }) => {
     if (!userId) return
     const created = await createTransaction(userId, isLocalMode, payload)
-    setTransactions((prev) => [created, ...prev])
+    const nextTransactions = [created, ...transactions]
+    setTransactions(nextTransactions)
     setSelectedMonth(created.occurred_on.slice(0, 7))
+
+    if (!isLocalMode && payload.type === 'expense' && profile) {
+      const report = evaluateAdvisor({
+        profile,
+        categories,
+        transactions: nextTransactions,
+        selectedMonth: created.occurred_on.slice(0, 7),
+        cycle: profile.pay_cycle ?? 'monthly',
+      })
+      void notifyTrafficLightAlert({
+        light: report.light,
+        headline: report.headline,
+        subheadline: report.subheadline,
+      })
+    }
   }
 
   const handleDeleteTransaction = async (txId: string) => {
