@@ -50,7 +50,7 @@ export function CoachView({
 }: CoachViewProps) {
   const cycle: PayCycle = profile.pay_cycle ?? 'monthly'
   const currentDay = new Date().getDate()
-  const [half, setHalf] = useState<1 | 2>(currentDay <= 15 ? 1 : 2)
+  const [half, setHalf] = useState<1 | 2>(currentDay >= 15 ? 2 : 1)
 
   const report = evaluateAdvisor({
     profile,
@@ -150,7 +150,7 @@ export function CoachView({
               color: half === 1 ? '#FFFFFF' : '#4A5D52',
             }}
           >
-            1.ª Quincena (1–15)
+            1.ª Quincena (1–14)
           </button>
           <button
             type="button"
@@ -167,7 +167,7 @@ export function CoachView({
               color: half === 2 ? '#FFFFFF' : '#4A5D52',
             }}
           >
-            2.ª Quincena (16–fin)
+            2.ª Quincena (15–fin)
           </button>
         </div>
       )}
@@ -287,6 +287,25 @@ export function CoachView({
               <span className="tabular">{formatMoney(report.periodExpense, currency)}</span>
               <span className="tabular">Tope: {formatMoney(report.effectiveBudget, currency)}</span>
             </div>
+
+            {report.budgetSource === 'income' && report.savingsTargetAmount > 0 && (
+              <div
+                className="tabular"
+                style={{
+                  marginTop: 10,
+                  padding: '8px 10px',
+                  borderRadius: 12,
+                  background: 'rgba(255,255,255,0.72)',
+                  fontSize: 11.5,
+                  color: '#3B4C42',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>Ahorro reservado ({profile.savings_goal_pct}%):</span>
+                <strong>{formatMoney(report.savingsTargetAmount, currency)}</strong>
+              </div>
+            )}
           </div>
         ) : (
           <button
